@@ -1,52 +1,101 @@
 <div align="center">
 
-<!-- GitHub-Compatible Animated Banner -->
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0B132B,45:1C2541,100:CC2927&height=230&section=header&text=Used%20Car%20SQL%20Analysis&fontSize=48&fontColor=FFFFFF&fontAlignY=38&desc=End-to-End%20Data%20Cleaning%20%26%20EDA%20in%20MS%20SQL%20Server%20(T-SQL)&descAlignY=60&descSize=18&animation=fadeIn" width="100%" alt="Used Car SQL Analysis Banner" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:1E293B,100:CC2927&height=220&section=header&text=used-car-sql-analysis&fontSize=46&fontColor=FFFFFF&fontAlignY=38&desc=End-to-End%20Data%20Cleaning%20%26%20EDA%20Using%20MS%20SQL%20Server%20(T-SQL)&descAlignY=60&descSize=18&animation=fadeIn" width="100%" alt="used-car-sql-analysis Banner" />
 
-<!-- Animated Typing Subtitle -->
-<a href="https://github.com/Preyansh015/used-car-sql-analysis">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=19&pause=1100&color=38BDF8&center=true&vCenter=true&repeat=true&width=820&lines=892+Messy+Listings+%E2%86%92+724+Clean+Records;MS+SQL+Server+(T-SQL)+%7C+CTEs+%7C+Subqueries+%7C+Window+Functions;15+Business+Questions+%2B+Full+Output+Tables;Author%3A+Preyansh+Raut+%7C+used-car-sql-analysis" alt="Typing SVG" />
-</a>
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&pause=1100&color=38BDF8&center=true&vCenter=true&repeat=true&width=800&lines=892+Raw+Rows+%E2%86%92+724+Clean+Rows+(Cars_Clean);15+T-SQL+Business+Queries+%2B+Full+Outputs;CTEs%2C+Subqueries%2C+Joins+%26+Window+Functions;Author%3A+Preyansh+Raut+%7C+MS+SQL+Server" alt="Animated Subtitle" />
 
-<br />
-
-<!-- Shields / Badges -->
 [![SQL Server](https://img.shields.io/badge/MS%20SQL%20Server-T--SQL-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/en-us/sql-server)
 [![Dataset](https://img.shields.io/badge/Dataset-quikr__car.csv-0284C7?style=for-the-badge&logo=databricks&logoColor=white)](./quikr_car.csv)
-[![Raw Rows](https://img.shields.io/badge/Raw%20Rows-892-475569?style=for-the-badge)](#data-cleaning-pipeline)
-[![Clean Rows](https://img.shields.io/badge/Clean%20Rows-724-16A34A?style=for-the-badge)](#data-cleaning-pipeline)
-[![Queries](https://img.shields.io/badge/Business%20Queries-15-7C3AED?style=for-the-badge)](#all-15-business-questions-queries--outputs)
-
-<br />
-
-**[01_data_cleaning.sql](./01_data_cleaning.sql)** &nbsp;•&nbsp;
-**[02_analysis.sql](./02_analysis.sql)** &nbsp;•&nbsp;
-**[quikr_car.csv](./quikr_car.csv)** &nbsp;•&nbsp;
-**[Project Report PDF](./Used_Car_SQL_Project_Preyansh_Raut.pdf.pdf)**
+[![Rows](https://img.shields.io/badge/892%20Raw-724%20Clean-16A34A?style=for-the-badge)](#data-cleaning)
+[![Queries](https://img.shields.io/badge/Queries-15-7C3AED?style=for-the-badge)](#queries--outputs)
 
 </div>
 
----
-
 ## Project Overview
 
-**Repository:** `used-car-sql-analysis`  
-**Author:** Preyansh Raut  
+Cleaned and analyzed `quikr_car.csv` (892 raw rows, 6 columns: `name`, `company`, `year`, `Price`, `kms_driven`, `fuel_type`) in **MS SQL Server (T-SQL)** inside database `CarProject`. Preserved the raw `Cars` table, built the typed `Cars_Clean` table (724 rows), and answered 15 business questions using aggregations, joins, subqueries, CTEs, and window functions (`ROW_NUMBER`, `DENSE_RANK`, `LAG`).
 
-In this project, I cleaned and analyzed a real-world used car listings dataset (`quikr_car.csv`) in **Microsoft SQL Server (T-SQL)** to answer **15 business questions** about pricing, manufacturers, vehicle age, fuel types, and kilometers driven. By preserving the raw table and applying CTEs, joins, subqueries, and window functions (`ROW_NUMBER`, `DENSE_RANK`, `LAG`), messy listing data was turned into reliable insights for buyers and sellers.
+## Data Cleaning (`01_data_cleaning.sql`)
 
-> **Note on GitHub Animations & Images:** GitHub strips `<script>` and CSS keyframe animations inside Markdown. For reliable rendering on GitHub, this README uses **Mermaid flowcharts**, **SVG/Typing badges**, **collapsible output tables**, and optional local `./assets/*.gif` / `./assets/*.png` slots (which you can export from your SQL Server result grids or `Used_Car_SQL_Project_Preyansh_Raut.pdf.pdf`).
+```sql
+-- Create the database
+CREATE DATABASE CarProject
 
----
+USE CarProject;
 
-## Pipeline Architecture (Mermaid)
+--===============================================
+-- Data Cleaning
+-- Imported all columns as text because Price has
+-- words like "Ask For Price" and commas, and
+-- kms_driven has "kms". Number type would lose data.
+-- I cleaned them first, then changed the type.
+--===============================================
 
-```mermaid
-flowchart LR
-    A["quikr_car.csv<br/>892 Rows, 6 Cols"] --> B["Cars Table<br/>Raw Text Import"]
-    B --> C["Filter Numeric Price<br/>-35 'Ask For Price'"]
-    C --> D["Clean kms_driven<br/>-40 Invalid/NULL"]
-    D --> E["Clean fuel_type<br/>-1 NULL"]
-    E --> F["Deduplicate CTE<br/>ROW_NUMBER() -92"]
-    F --> G["Cars_Clean<br/>724 Clean Rows"]
-    G --> H["02_analysis.sql<br/>15 T-SQL Queries"]
+-- Look at the raw data
+SELECT * FROM Cars;
+
+-- Total rows: 892
+SELECT COUNT(*) FROM Cars;
+
+-- Find prices that are not numbers
+-- 35 rows say "Ask For Price"
+SELECT Price FROM Cars
+WHERE TRY_CAST(REPLACE(Price, ',', '') AS INT) IS NULL;
+
+-- Make a clean copy with only number prices
+SELECT * INTO Cars_Clean FROM Cars
+WHERE TRY_CAST(REPLACE(Price, ',', '') AS INT) IS NOT NULL;
+
+-- 857 rows left
+SELECT COUNT(*) FROM Cars_Clean;
+
+-- Remove commas from Price
+UPDATE Cars_Clean SET Price= REPLACE(Price,',', '');
+
+-- Change Price to a number
+ALTER TABLE Cars_Clean ALTER COLUMN Price INT;
+
+-- Look at all kms_driven values
+SELECT DISTINCT kms_driven FROM Cars_Clean; 
+
+-- Check rows with wrong or missing km
+SELECT * FROM Cars_Clean WHERE kms_driven = 'Petrol' OR kms_driven IS NULL;
+
+-- Remove those bad rows
+DELETE FROM Cars_Clean WHERE kms_driven = 'Petrol' OR kms_driven IS NULL;
+
+-- 817 rows left (40 removed)
+SELECT COUNT(*) FROM Cars_Clean;
+
+-- Remove commas and 'kms' from kms_driven
+UPDATE Cars_Clean SET kms_driven = REPLACE(REPLACE(kms_driven, ',', ''), 'kms', '');
+
+-- Change kms_driven to a number
+ALTER TABLE Cars_Clean ALTER COLUMN kms_driven INT;
+
+-- Check if any year is not a number (none found)
+SELECT [year] FROM Cars_Clean WHERE TRY_CAST([YEAR] AS INT) IS NULL;
+
+-- Change year to a number
+ALTER TABLE Cars_Clean ALTER COLUMN Year  INT;
+
+-- Count cars by fuel type
+SELECT fuel_type, COUNT(*) FROM Cars_Clean GROUP BY fuel_type;
+
+-- Remove the 1 row with no fuel type
+DELETE FROM Cars_Clean WHERE fuel_type IS NULL;
+
+-- Find duplicate rows
+SELECT name, company, year, Price, kms_driven, fuel_type, COUNT(*) AS total
+FROM Cars_Clean GROUP BY name, company, year, Price, kms_driven, fuel_type HAVING COUNT(*) > 1;
+
+-- Remove duplicates, keep one copy
+WITH Dup AS (
+    SELECT *, ROW_NUMBER() OVER (
+        PARTITION BY name, company, year, Price, kms_driven, fuel_type
+        ORDER BY name) AS rn
+    FROM Cars_Clean)
+DELETE FROM Dup WHERE rn > 1;
+
+-- Final clean data: 724 rows
+SELECT COUNT(*) FROM Cars_Clean;
